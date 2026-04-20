@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📋 Novedades entre Sucursales</title>
+  <style>
+    :root {
+      --primary: #2563eb; --primary-dark: #1d4ed8; --primary-light: #dbeafe;
+      --success: #16a34a; --success-light: #dcfce7;
+      --warning: #d97706; --warning-light: #fef3c7;
+      --danger: #dc2626; --danger-light: #fee2e2;
+      --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb;
+      --gray-300: #d1d5db; --gray-500: #6b7280; --gray-700: #374151; --gray-900: #111827;
+      --radius: 12px; --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,.1), 0 6px 10px rgba(0,0,0,.08);
+      --transition: all .2s ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--gray-50); color: var(--gray-900); line-height: 1.6; min-height: 100vh; }
+    
+    .header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 1.5rem 2rem; box-shadow: var(--shadow-lg); position: sticky; top: 0; z-index: 100; }
+    .header h1 { font-size: 1.5rem; } .header p { opacity: .85; font-size: .9rem; margin-top: .25rem; }
+    .tabs { display: flex; gap: .5rem; padding: 1rem 2rem; background: white; border-bottom: 1px solid var(--gray-200); position: sticky; top: 72px; z-index: 90; }
+    .tab-btn { padding: .6rem 1.4rem; border: 2px solid transparent; border-radius: 8px; background: var(--gray-100); color: var(--gray-700); font-weight: 600; cursor: pointer; transition: var(--transition); }
+    .tab-btn:hover { background: var(--primary-light); color: var(--primary); } .tab-btn.active { background: var(--primary); color: white; }
+    
+    .toolbar { display: flex; gap: 1rem; padding: 1rem 2rem; flex-wrap: wrap; align-items: center; }
+    .toolbar input, .toolbar select { padding: .55rem 1rem; border: 1px solid var(--gray-300); border-radius: 8px; font-size: .9rem; outline: none; }
+    .toolbar input:focus, .toolbar select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .search-input { flex: 1; min-width: 200px; }
+    .btn { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1.2rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: var(--transition); }
+    .btn-primary { background: var(--primary); color: white; } .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-success { background: var(--success); color: white; } .btn-warning { background: var(--warning); color: white; }
+    .btn-danger { background: var(--danger); color: white; } .btn-outline { background: transparent; color: var(--gray-700); border: 1px solid var(--gray-300); }
+    .btn-sm { padding: .4rem .8rem; font-size: .8rem; }
+    
+    .container { padding: 1rem 2rem 2rem; } .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1.25rem; }
+    .card { background: white; border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; transition: var(--transition); border: 1px solid var(--gray-200); border-left: 5px solid transparent; }
+    .card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); }
+    .urg-baja { border-left-color: var(--success); } .urg-media { border-left-color: var(--warning); } .urg-alta { border-left-color: var(--danger); }
+    .card-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+    .card-header h3 { font-size: 1.05rem; word-break: break-word; }
+    .card-body { padding: 1rem 1.25rem; } .card-body p { color: var(--gray-700); font-size: .9rem; margin-bottom: .75rem; }
+    .card-meta { display: flex; flex-wrap: wrap; gap: .5rem; font-size: .8rem; color: var(--gray-500); }
+    .card-footer { padding: .75rem 1.25rem; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: .5rem; background: var(--gray-50); flex-wrap: wrap; }
+    
+    .badge { display: inline-block; padding: .2rem .65rem; border-radius: 20px; font-size: .75rem; font-weight: 700; text-transform: uppercase; }
+    .badge-activa { background: var(--success-light); color: var(--success); } .badge-historica { background: var(--warning-light); color: var(--warning); } .badge-sucursal { background: var(--primary-light); color: var(--primary); }
+    .badge-urg-baja { background: var(--success-light); color: var(--success); } .badge-urg-media { background: var(--warning-light); color: var(--warning); } .badge-urg-alta { background: var(--danger-light); color: var(--danger); }
+    
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 1000; justify-content: center; align-items: center; padding: 1rem; animation: fadeIn .2s ease; }
+    .modal-overlay.show { display: flex; } @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } } @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .modal { background: white; border-radius: var(--radius); width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); animation: slideUp .3s ease; }
+    .modal-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--gray-200); display: flex; justify-content: space-between; align-items: center; }
+    .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--gray-500); } .modal-close:hover { color: var(--danger); }
+    .modal-body { padding: 1.5rem; } .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--gray-200); display: flex; justify-content: flex-end; gap: .75rem; }
+    .form-group { margin-bottom: 1.25rem; } .form-group label { display: block; font-weight: 600; font-size: .85rem; color: var(--gray-700); margin-bottom: .4rem; }
+    .form-group input, .form-group textarea, .form-group select { width: 100%; padding: .6rem .9rem; border: 1px solid var(--gray-300); border-radius: 8px; font-size: .9rem; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .form-group textarea { resize: vertical; min-height: 100px; } .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .file-label { display: flex; align-items: center; gap: .5rem; padding: .6rem .9rem; border: 2px dashed var(--gray-300); border-radius: 8px; cursor: pointer; color: var(--gray-500); font-size: .85rem; }
+    .file-label:hover { border-color: var(--primary); color: var(--primary); } .file-label input { display: none; }
+    
+    .toast-container { position: fixed; top: 1rem; right: 1rem; z-index: 2000; display: flex; flex-direction: column; gap: .5rem; }
+    .toast { padding: .8rem 1.2rem; border-radius: 8px; color: white; font-weight: 600; box-shadow: var(--shadow-lg); animation: slideIn .3s ease; }
+    @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .toast-success { background: var(--success); } .toast-error { background: var(--danger); } .toast-info { background: var(--primary); }
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--gray-500); } .empty-state .icon { font-size: 3rem; margin-bottom: .5rem; }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: white; animation: spin 1s linear infinite; margin-right: .5rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 768px) { .header, .tabs, .toolbar, .container { padding-left: 1rem; padding-right: 1rem; } .cards-grid { grid-template-columns: 1fr; } .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1>📋 Panel de Novedades</h1>
+    <p>Gestión entre sucursales • Datos guardados localmente</p>
+  </header>
+
+  <nav class="tabs">
+    <!-- CORREGIDO: valores en singular para coincidir con la BD -->
+    <button class="tab-btn active" data-tab="activa" onclick="switchTab('activa')">🟢 Activas</button>
+    <button class="tab-btn" data-tab="historica" onclick="switchTab('historica')">📁 Históricas</button>
+  </nav>
+
+  <div class="toolbar">
+    <input type="text" class="search-input" id="searchInput" placeholder="🔍 Buscar por título o descripción..." oninput="loadNovedades()">
+    <select id="filterSucursal" onchange="loadNovedades()"><option value="">Todas las sucursales</option></select>
+    <button class="btn btn-primary" onclick="openModal()">➕ Nueva Novedad</button>
+  </div>
+
+  <main class="container"><div id="cardsContainer" class="cards-grid"></div></main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-header"><h2 id="modalTitle">Nueva Novedad</h2><button class="modal-close" onclick="closeModal()">&times;</button></div>
+      <form id="novedadForm" onsubmit="saveNovedad(event)">
+        <div class="modal-body">
+          <input type="hidden" id="novedadId">
+          <div class="form-group"><label for="titulo">Título *</label><input type="text" id="titulo" required placeholder="Ej: Mantenimiento programado"></div>
+          <div class="form-group"><label for="descripcion">Descripción *</label><textarea id="descripcion" required placeholder="Detalle de la novedad..."></textarea></div>
+          <div class="form-row">
+            <div class="form-group"><label for="fecha_inicio">Fecha de inicio *</label><input type="date" id="fecha_inicio" required></div>
+            <div class="form-group"><label for="fecha_fin">Fecha de fin *</label><input type="date" id="fecha_fin" required></div>
+          </div>
+          <div class="form-group">
+            <label for="urgencia">Urgencia *</label>
+            <select id="urgencia" required>
+              <option value="baja">🟢 Baja</option>
+              <option value="media" selected>🟡 Media</option>
+              <option value="alta">🔴 Alta</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="sucursal_origen">Sucursal de origen *</label><select id="sucursal_origen" required><option value="">Seleccionar...</option></select></div>
+          <div class="form-group"><label>Archivo adjunto (máx 5MB)</label><label class="file-label">📎 <span id="fileName">Haga clic para seleccionar</span><input type="file" id="archivo" onchange="handleFileSelect(this)"></label></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btnSubmit"><span id="btnText">💾 Guardar</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const DB_NAME = 'NovedadesDB_v3';
+    const DB_VERSION = 1;
+    const STORE_NAME = 'novedades';
+    let db, currentTab = 'activa', currentFile = null;
+    const sucursales = ['Central', 'Norte', 'Sur', 'Este', 'Oeste'];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        await initDB();
+        populateSucursales();
+        await autoArchive();
+        loadNovedades();
+        setInterval(autoArchive, 5 * 60 * 1000);
+      } catch (e) {
+        showToast('Error al iniciar base de datos: ' + e.message, 'error');
+        console.error(e);
+      }
+    });
+
+    function populateSucursales() {
+      const selFilter = document.getElementById('filterSucursal');
+      const selForm = document.getElementById('sucursal_origen');
+      sucursales.forEach(s => {
+        selFilter.innerHTML += `<option value="${s}">${s}</option>`;
+        selForm.innerHTML += `<option value="${s}">${s}</option>`;
+      });
+    }
+
+    // === INDEXEDDB HELPERS ===
+    function initDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = e => {
+          const store = e.target.result.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+          store.createIndex('estado', 'estado', { unique: false });
+          store.createIndex('fecha_fin', 'fecha_fin', { unique: false });
+        };
+        req.onsuccess = e => { db = e.target.result; resolve(); };
+        req.onerror = e => reject(req.error);
+      });
+    }
+
+    function txAction(mode, callback) {
+      return new Promise((resolve, reject) => {
+        if (!db) return reject(new Error('DB no inicializada'));
+        const tx = db.transaction(STORE_NAME, mode);
+        const store = tx.objectStore(STORE_NAME);
+        const req = callback(store);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbAdd(data) { return txAction('readwrite', store => store.add(data)); }
+    function dbPut(data) { return txAction('readwrite', store => store.put(data)); }
+    function dbDelete(id) { return txAction('readwrite', store => store.delete(Number(id))); }
+    function dbGet(id) { return txAction('readonly', store => store.get(Number(id))); }
+    function dbGetAll() { return txAction('readonly', store => store.getAll()); }
+
+    // === LÓGICA ===
+    async function autoArchive() {
+      const today = new Date().toISOString().split('T')[0];
+      const all = await dbGetAll();
+      let count = 0;
+      for (const n of all) {
+        if (n.estado === 'activa' && n.fecha_fin <= today) {
+          n.estado = 'historica';
+          n.actualizada_en = new Date().toISOString();
+          await dbPut(n);
+          count++;
+        }
+      }
+      if (count > 0 && currentTab === 'activa') loadNovedades();
+    }
+
+    async function loadNovedades() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const sucursal = document.getElementById('filterSucursal').value;
+      
+      try {
+        let all = await dbGetAll();
+        let filtered = all.filter(n => {
+          const matchTab = n.estado === currentTab;
+          const matchSearch = !search || (n.titulo?.toLowerCase().includes(search) || n.descripcion?.toLowerCase().includes(search));
+          const matchSuc = !sucursal || n.sucursal_origen === sucursal;
+          return matchTab && matchSearch && matchSuc;
+        });
+        filtered.sort((a, b) => new Date(b.fecha_inicio) - new Date(a.fecha_inicio));
+        renderCards(filtered);
+      } catch (err) {
+        console.error('Error al cargar:', err);
+        showToast('Error al cargar datos', 'error');
+      }
+    }
+
+    function renderCards(list) {
+      const c = document.getElementById('cardsContainer');
+      if (!list.length) {
+        c.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">${currentTab==='activa'?'📭':'📦'}</div><h3>Sin novedades ${currentTab}</h3><p>${currentTab==='activa'?'Crea una nueva para comenzar.':'Las archivadas aparecerán aquí.'}</p></div>`;
+        return;
+      }
+
+      c.innerHTML = list.map(n => {
+        const today = new Date().toISOString().split('T')[0];
+        const isExpired = n.fecha_fin <= today && n.estado === 'activa';
+        return `
+          <div class="card urg-${n.urgencia}">
+            <div class="card-header">
+              <h3>${esc(n.titulo)}</h3>
+              <div style="display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end;">
+                <span class="badge badge-${n.estado}">${n.estado}</span>
+                <span class="badge badge-sucursal">${esc(n.sucursal_origen)}</span>
+                <span class="badge badge-urg-${n.urgencia}">${n.urgencia}</span>
+                ${isExpired ? '<span class="badge" style="background:#fee2e2;color:#dc2626">⚠️ Vencida</span>' : ''}
+              </div>
+            </div>
+            <div class="card-body">
+              <p>${esc(n.descripcion)}</p>
+              ${n.archivo ? `<p>📎 <a href="${n.archivo.data}" download="${esc(n.archivo.name)}">${esc(n.archivo.name)}</a></p>` : ''}
+              <div class="card-meta">
+                <span>📅 Inicio: ${fmt(n.fecha_inicio)}</span>
+                <span>📅 Fin: ${fmt(n.fecha_fin)}</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <button class="btn btn-sm btn-outline" onclick="edit('${n.id}')">✏️ Editar</button>
+              ${n.estado==='activa' ? `<button class="btn btn-sm btn-warning" onclick="archivar('${n.id}')">📦 Archivar</button>` : ''}
+              ${n.estado==='historica' ? `<button class="btn btn-sm btn-success" onclick="restaurar('${n.id}')">🔄 Restaurar</button>` : ''}
+              <button class="btn btn-sm btn-danger" onclick="eliminar('${n.id}')">🗑️ Eliminar</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // === CRUD ===
+    async function saveNovedad(e) {
+      e.preventDefault();
+      const id = document.getElementById('novedadId').value;
+      const data = {
+        titulo: document.getElementById('titulo').value.trim(),
+        descripcion: document.getElementById('descripcion').value.trim(),
+        fecha_inicio: document.getElementById('fecha_inicio').value,
+        fecha_fin: document.getElementById('fecha_fin').value,
+        urgencia: document.getElementById('urgencia').value,
+        sucursal_origen: document.getElementById('sucursal_origen').value,
+        actualizada_en: new Date().toISOString()
+      };
+
+      if (new Date(data.fecha_fin) < new Date(data.fecha_inicio)) return showToast('Fecha fin no puede ser anterior a inicio', 'error');
+
+      if (currentFile) {
+        data.archivo = { name: currentFile.name, type: currentFile.type, size: currentFile.size, data: await readFileAsDataURL(currentFile) };
+      }
+
+      try {
+        if (id) {
+          const existing = await dbGet(Number(id));
+          data.id = Number(id);
+          data.estado = existing.estado;
+          data.creada_en = existing.creada_en;
+          data.archivo = data.archivo || existing.archivo;
+          await dbPut(data);
+          showToast('Novedad actualizada ✅', 'success');
+        } else {
+          data.estado = 'activa';
+          data.creada_en = new Date().toISOString();
+          await dbAdd(data);
+          showToast('Novedad creada ✅', 'success');
+        }
+        closeModal(); 
+        loadNovedades();
+      } catch (err) { 
+        console.error(err);
+        showToast('Error al guardar: ' + err.message, 'error'); 
+      }
+    }
+
+    async function edit(id) {
+      const n = await dbGet(Number(id));
+      if (!n) return showToast('Novedad no encontrada', 'error');
+      document.getElementById('novedadId').value = n.id;
+      document.getElementById('titulo').value = n.titulo;
+      document.getElementById('descripcion').value = n.descripcion;
+      document.getElementById('fecha_inicio').value = n.fecha_inicio;
+      document.getElementById('fecha_fin').value = n.fecha_fin;
+      document.getElementById('urgencia').value = n.urgencia;
+      document.getElementById('sucursal_origen').value = n.sucursal_origen;
+      document.getElementById('fileName').textContent = n.archivo ? `Actual: ${n.archivo.name}` : 'Haga clic para seleccionar';
+      document.getElementById('modalTitle').textContent = 'Editar Novedad';
+      document.getElementById('btnText').textContent = '💾 Actualizar';
+      currentFile = null;
+      openModal(true);
+    }
+
+    async function archivar(id) {
+      if (!confirm('¿Archivar esta novedad?')) return;
+      const n = await dbGet(Number(id)); n.estado = 'historica'; n.actualizada_en = new Date().toISOString();
+      await dbPut(n); showToast('Archivada 📦', 'success'); loadNovedades();
+    }
+
+    async function restaurar(id) {
+      if (!confirm('¿Restaurar a activas?')) return;
+      const n = await dbGet(Number(id)); n.estado = 'activa'; n.actualizada_en = new Date().toISOString();
+      await dbPut(n); showToast('Restaurada 🔄', 'success'); loadNovedades();
+    }
+
+    async function eliminar(id) {
+      if (!confirm('⚠️ ¿Eliminar permanentemente?')) return;
+      await dbDelete(Number(id)); showToast('Eliminada 🗑️', 'success'); loadNovedades();
+    }
+
+    // === UTILIDADES ===
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      loadNovedades();
+    }
+    function openModal(isEdit=false) {
+      document.getElementById('modalOverlay').classList.add('show');
+      if (!isEdit) {
+        document.getElementById('novedadForm').reset();
+        document.getElementById('novedadId').value = '';
+        document.getElementById('fileName').textContent = 'Haga clic para seleccionar';
+        document.getElementById('modalTitle').textContent = 'Nueva Novedad';
+        document.getElementById('btnText').textContent = '💾 Guardar';
+        document.getElementById('fecha_inicio').value = new Date().toISOString().split('T')[0];
+        currentFile = null;
+      }
+    }
+    function closeModal() { document.getElementById('modalOverlay').classList.remove('show'); }
+    function handleFileSelect(input) {
+      const f = input.files[0];
+      if (!f) return currentFile = null;
+      if (f.size > 5 * 1024 * 1024) { showToast('Archivo demasiado grande (máx 5MB)', 'error'); input.value = ''; return; }
+      currentFile = f;
+      document.getElementById('fileName').textContent = f.name;
+    }
+    function readFileAsDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
+    function esc(s) { if(!s) return ''; const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+    function fmt(d) { if(!d) return ''; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; }
+    function showToast(msg, type='info') {
+      const c = document.getElementById('toastContainer');
+      const t = document.createElement('div'); t.className = `toast toast-${type}`; t.textContent = msg;
+      c.appendChild(t); setTimeout(() => { t.style.opacity='0'; t.style.transform='translateX(100%)'; setTimeout(()=>t.remove(),300); }, 3000);
+    }
+    document.getElementById('modalOverlay').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+    document.addEventListener('keydown', e => { if(e.key==='Escape') closeModal(); });
+  </script>
+</body>
+</html>
